@@ -26,9 +26,12 @@ cp .env.example .env
 # Edit .env and fill in your values
 ```
 
-### 3. Enable your modules
+### 3. Configure your instance
 
-Open `main.py` and add the modules you need (tariff, production, …).
+Edit `settings.yaml` — it declaratively configures the whole API: auth tokens,
+integrations, and modules (tariff, production, …). The template ships with demo
+modules backed by generated data, so it runs out of the box without credentials.
+`main.py` builds the app from that file via `CofyAPI.create(...)`.
 See [cofy-api README](https://github.com/EnergieID/cofy-api) for all available modules & options.
 
 ### 4. Run the dev server

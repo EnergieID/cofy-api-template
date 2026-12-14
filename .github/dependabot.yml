@@ -3,11 +3,10 @@ updates:
   - package-ecosystem: "uv"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: monday
+      interval: "monthly"
       time: "02:00"
       timezone: Europe/Brussels
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 1
     commit-message:
       prefix: ""
     labels:
@@ -15,11 +14,10 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: monday
+      interval: "monthly"
       time: "02:00"
       timezone: Europe/Brussels
-    open-pull-requests-limit: 99
+    open-pull-requests-limit: 1
     commit-message:
       prefix: ""
     labels:
