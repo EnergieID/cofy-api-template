@@ -6,9 +6,11 @@ updates:
       interval: "monthly"
       time: "02:00"
       timezone: Europe/Brussels
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: ""
+    # Bundle all updates into a single PR per run instead of one PR per dependency.
+    groups:
+      all-dependencies:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
   - package-ecosystem: "github-actions"
@@ -17,8 +19,9 @@ updates:
       interval: "monthly"
       time: "02:00"
       timezone: Europe/Brussels
-    open-pull-requests-limit: 1
-    commit-message:
-      prefix: ""
+    groups:
+      all-dependencies:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
