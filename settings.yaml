@@ -1,0 +1,63 @@
+type: cofy_api
+
+# API tokens. The key itself is injected from the ENERGY_ID_COFY_API_TOKEN env var
+# in main.py, so only its hash would need to live here:
+#   python -c "from cofy.api import generate_key, hash_key; key = generate_key(); print(key, hash_key(key))"
+auth:
+  type: token
+  tokens:
+    - name: EnergyID
+      description: EnergyID app
+      key: "" # set from ENERGY_ID_COFY_API_TOKEN in main.py
+
+# The outside systems the sources read from. The demo integration generates data
+# locally, so no credentials are needed.
+integrations:
+  - type: demo
+
+# Values configured once and referenced by name with `{type: resource, name: ...}`
+# wherever one of their kind fits.
+resources:
+  # A shared source is built once, so the modules referencing it share its data.
+  - type: source
+    name: demo_tariffs
+    description: Generated day-ahead prices.
+    value: { type: demo_tariff, noise: 0.1 }
+
+  # Example members, shared by every members module referencing them.
+  - type: member_source
+    name: demo_members
+    value: { type: demo_members }
+
+# Each demo source has realistic defaults; give your own `pattern` of values to
+# repeat each `period` (a day by default), randomly varied by a fraction `noise`.
+modules:
+  - type: tariff
+    name: demo
+    description: Generated day-ahead prices.
+    source: { type: resource, name: demo_tariffs }
+
+  - type: timeseries
+    name: demo
+    description: Generated solar production.
+    source: { type: demo_production, noise: 0.2 }
+
+  - type: simultaneity
+    name: demo
+    description: Generated simultaneity.
+    source: { type: demo_ratio, noise: 0.1 }
+
+  - type: directive
+    name: demo
+    description: A directive following generated prices, between boundaries that change during the day.
+    source:
+      type: dynamic_boundary_directive
+      signal_source: { type: resource, name: demo_tariffs }
+      boundary_source: { type: demo_boundary }
+    formats:
+      - type: directive
+
+  - type: members
+    name: demo
+    description: Example members.
+    source: { type: resource, name: demo_members }

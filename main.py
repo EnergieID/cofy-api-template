@@ -1,7 +1,8 @@
 """
 Cofy API - application entrypoint.
 
-This file bootstraps the CofyApi app and registers the modules you need.
+This file builds the CofyAPI app from the declarative settings.yaml, so the
+whole instance - auth, integrations, modules - is configured in one file.
 See https://github.com/EnergieID/cofy-api for all available modules & options.
 
 Quick start:
@@ -11,30 +12,22 @@ Quick start:
 """
 
 from os import environ
+from pathlib import Path
 
-from cofy import CofyAPI
-from cofy.api import token_verifier
-from fastapi import Depends
+import yaml
+from cofy.api import CofyAPI
+from cofy.modules.discovery import discover_all_types
 
-# ---------------------------------------------------------------------------
-# App
-# ---------------------------------------------------------------------------
-# token_verifier protects all module endpoints with a simple bearer token.
-# Map each token to a dict with at least a "name" key.
-cofy = CofyAPI(dependencies=[Depends(token_verifier({environ.get("ENERGY_ID_COFY_API_TOKEN"): {"name": "EnergyID"}}))])
+# Register every installed module, source and format type, so settings.yaml can use any of them.
+discover_all_types()
 
-# ---------------------------------------------------------------------------
-# Modules – uncomment / add the ones you need
-# ---------------------------------------------------------------------------
-# Each module exposes its own set of API routes under the name you choose.
-# Browse the available modules:  https://github.com/EnergieID/cofy-api
+SETTINGS_PATH = Path(__file__).resolve().parent / "settings.yaml"
 
-# --- Tariff module (day-ahead energy prices) --------------------------------
-# from cofy.modules.tariff import TariffModule
-#
-# cofy.register_module(
-#     TariffModule(
-#        api_key=environ.get("ENTSOE_API_KEY", ""),
-#        name="entsoe",
-#     )
-# )
+settings = yaml.safe_load(SETTINGS_PATH.read_text())
+
+# The API token stays out of settings.yaml and comes from the environment instead.
+settings["auth"]["tokens"][0]["key"] = environ["ENERGY_ID_COFY_API_TOKEN"]
+
+cofy = CofyAPI.create(settings)
+
+app = cofy
